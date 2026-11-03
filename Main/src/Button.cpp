@@ -706,7 +706,7 @@ void buttonClass::increment()
                     {
                         if(uppointer)
                         {
-                            screen=ServiceMenuScreen7;
+                            screen=ServiceMenuScreen8;
                             buttonClass_object.setPointer(0,1);
                             uppointer=0;
                             downpointer=1;
@@ -722,7 +722,7 @@ void buttonClass::increment()
                     {
                         if(uppointer)
                         {
-                            screen=SDUServiceMenuScreen4;
+                            screen=SDUServiceMenuScreen5;
                             buttonClass_object.setPointer(0,1);
                             uppointer=0;
                             downpointer=1;
@@ -833,7 +833,23 @@ void buttonClass::increment()
                     }
                 break;
 
-                case SDUServiceMenuScreen4:                                // Calibration & Product Type (SDU)
+                case ServiceMenuScreen8:                                  // Probe Calibration & Product Type
+                if(uppointer)
+                    {
+                        screen=ServiceMenuScreen7;
+                        buttonClass_object.setPointer(0,0);
+                        uppointer=1;
+                        downpointer=0;
+                    }
+                    else
+                    {
+                        buttonClass_object.setPointer(0,0);
+                        uppointer=1;
+                        downpointer=0;
+                    }
+                break;
+
+                case SDUServiceMenuScreen5:                                // Calibration & Product Type (SDU)
                 if(uppointer)
                     {
                         screen=ServiceMenuScreen3;
@@ -1240,14 +1256,29 @@ void buttonClass::decrement()
                 }
             break;
 
+            case ServiceMenuScreen3:
+                if(downpointer)   // If pointer already on lower option
+                {
+                    screen = ServiceMenuScreen4;          // Move to next screen
+                    buttonClass_object.setPointer(0,1);   // Set pointer to lower position
+                    downpointer = 1;
+                    uppointer = 0;   
+                }
+                else              // If pointer on upper option
+                {
+                    buttonClass_object.setPointer(0,1);   // Move pointer down
+                    downpointer = 1;
+                    uppointer = 0;
+                }
+            break;
             // -------- SERVICE MENU SCREEN 3 --------
 
-            case ServiceMenuScreen3:
+            case ServiceMenuScreen4:
                 if(dduflag)   // If DDU variant is selected
                 {
                     if(downpointer)
                     {
-                        screen = ServiceMenuScreen4;      // Move to next screen
+                        screen = ServiceMenuScreen5;      // Move to next screen
                         buttonClass_object.setPointer(0,1);
                         downpointer = 1;
                         uppointer = 0;   
@@ -1263,7 +1294,7 @@ void buttonClass::decrement()
                 {
                     if(downpointer)
                     {
-                        screen = SDUServiceMenuScreen4;   // Move to SDU-specific screen
+                        screen = SDUServiceMenuScreen5;   // Move to SDU-specific screen
                         buttonClass_object.setPointer(0,1);
                         downpointer = 1;
                         uppointer = 0;   
@@ -1279,21 +1310,21 @@ void buttonClass::decrement()
 
             // -------- SERVICE MENU SCREEN 4 --------
 
-            case ServiceMenuScreen4:
-                if(downpointer)
-                {
-                    screen = ServiceMenuScreen5;          // Move to next screen
-                    buttonClass_object.setPointer(0,1);
-                    downpointer = 1;
-                    uppointer = 0;   
-                }
-                else
-                {
-                    buttonClass_object.setPointer(0,1);   // Move pointer down
-                    downpointer = 1;
-                    uppointer = 0;
-                }
-            break;
+            // case ServiceMenuScreen4:
+            //     if(downpointer)
+            //     {
+            //         screen = ServiceMenuScreen5;          // Move to next screen
+            //         buttonClass_object.setPointer(0,1);
+            //         downpointer = 1;
+            //         uppointer = 0;   
+            //     }
+            //     else
+            //     {
+            //         buttonClass_object.setPointer(0,1);   // Move pointer down
+            //         downpointer = 1;
+            //         uppointer = 0;
+            //     }
+            // break;
 
             // -------- SERVICE MENU SCREEN 5 --------
             case ServiceMenuScreen5:
@@ -1318,9 +1349,9 @@ void buttonClass::decrement()
                 if(downpointer)
                 {
                     screen = ServiceMenuScreen7;          // Wrap back to first screen
-                    buttonClass_object.setPointer(0,0);   // Move pointer to top
-                    downpointer = 0;
-                    uppointer = 1;   
+                    buttonClass_object.setPointer(0,1);   // Move pointer to top
+                    downpointer = 1;
+                    uppointer = 0;   
                 }
                 else
                 {
@@ -1333,6 +1364,22 @@ void buttonClass::decrement()
             // -------- SERVICE MENU SCREEN 7 --------
 
             case ServiceMenuScreen7:
+                if(downpointer)
+                {
+                    screen = ServiceMenuScreen8;          // Wrap back to first screen
+                    buttonClass_object.setPointer(0,1);   // Move pointer to top
+                    downpointer = 1;
+                    uppointer = 0;   
+                }
+                else
+                {
+                    buttonClass_object.setPointer(0,1);   // Move pointer down
+                    downpointer = 1;
+                    uppointer = 0;
+                }
+            break;
+
+            case ServiceMenuScreen8:
                 if(downpointer)
                 {
                     screen = ServiceMenuScreen1;          // Wrap back to first screen
@@ -1350,7 +1397,7 @@ void buttonClass::decrement()
 
             // -------- SDU SERVICE MENU SCREEN 3 --------
 
-            case SDUServiceMenuScreen4:
+            case SDUServiceMenuScreen5:
                 if(downpointer)
                 {
                     screen = ServiceMenuScreen1;          // Return to main service screen
@@ -1686,11 +1733,11 @@ void buttonClass:: back_screen()
       
         if(dduflag)
             {
-                screen = ServiceMenuScreen7;
+                screen = ServiceMenuScreen8;
             }
             else
             {
-                screen = SDUServiceMenuScreen4;
+                screen = SDUServiceMenuScreen5;
             }
         // Reset pointer states
         uppointer = 0;
@@ -1796,29 +1843,45 @@ void buttonClass:: back_screen()
                 EEPROM.get(EEPROM_OPERATING_TIME_ADDR, optimecounter);
 
                 servicemenu = 1;
+                screen = ServiceMenuScreen4;
+                // if(dduflag)
+                // {
+                //     screen = ServiceMenuScreen4;
+                // }
+                // else
+                // {
+                //     screen = SDUServiceMenuScreen5;
+                // }
+            break;
+            
+             case HeaterLogsSettings:
+                EEPROM.get(SAFETY_TEMP, Heatersafteytemp);
+                // screen = ServiceMenuScreen5;
+                servicemenu = 1;
                 if(dduflag)
                 {
-                    screen = ServiceMenuScreen4;
+                    screen = ServiceMenuScreen5;
                 }
                 else
                 {
-                    screen = SDUServiceMenuScreen4;
+                    screen = SDUServiceMenuScreen5;
                 }
             break;
-
            
 
             // -------- SAFETY TEMPERATURE SETTINGS --------
             case SafteyTemperatureSettings:
                 EEPROM.get(SAFETY_TEMP, Heatersafteytemp);
-                screen = ServiceMenuScreen5;
+                // screen = ServiceMenuScreen5;
                 servicemenu = 1;
+                screen = ServiceMenuScreen6;
+                
             break;
 
             // -------- PROBE CALIBRATION SETTINGS --------
             case ProbeCalibrationSettings:
                 EEPROM.get(PROBE_ERROR, temp_error);
-                screen = ServiceMenuScreen6;
+                screen = ServiceMenuScreen7;
                 servicemenu = 1;
             break;
 
@@ -1826,7 +1889,7 @@ void buttonClass:: back_screen()
             // -------- TIME FACTOR SETTINGS --------
             case TimeFactorSettings:
                 EEPROM.get(SECONDARY_FILL_TIME, sfill_time);
-                screen = ServiceMenuScreen7;
+                screen = ServiceMenuScreen8;
                 servicemenu = 1;
             break;
 
@@ -1843,7 +1906,7 @@ void buttonClass:: back_screen()
                 }
                 else
                 {
-                    screen = SDUServiceMenuScreen4;
+                    screen = SDUServiceMenuScreen5;
                 }
             break;
 
@@ -1859,7 +1922,7 @@ void buttonClass:: back_screen()
                 }
                 else
                 {
-                    screen = SDUServiceMenuScreen4;
+                    screen = SDUServiceMenuScreen5;
                 }
             break;
         }
@@ -2143,34 +2206,41 @@ void buttonClass::enter_function()
                 EEPROM.put(EEPROM_OPERATING_TIME_ADDR, optimecounter);
                 servicemenu=1;
                 counter = 0.00;
+                screen=ServiceMenuScreen4;
+            break;
+
+            case HeaterLogsSettings:
+                // EEPROM.put(EEPROM_OPERATING_TIME_ADDR, optimecounter);
+                servicemenu=1;
+                // counter = 0.00;
                 if(dduflag)
                 {
-                    screen=ServiceMenuScreen4;
+                    screen=ServiceMenuScreen5;
                 }
                 else
                 {
-                    screen=SDUServiceMenuScreen4;
+                    screen=SDUServiceMenuScreen5;
                 }
             break;
 
             // -------- SAVE SAFETY TEMPERATURE --------
             case SafteyTemperatureSettings:
                 EEPROM.put(SAFETY_TEMP, Heatersafteytemp);
-                screen=ServiceMenuScreen5;
+                screen=ServiceMenuScreen6;
                 servicemenu=1;
             break;
             
             // -------- SAVE PROBE CALIBRATION --------
             case ProbeCalibrationSettings:
                 EEPROM.put(PROBE_ERROR, temp_error);
-                screen=ServiceMenuScreen6;
+                screen=ServiceMenuScreen7;
                 servicemenu=1;
             break;
             
             // -------- SAVE TIME FACTOR --------
             case TimeFactorSettings:
                 EEPROM.put(SECONDARY_FILL_TIME, sfill_time);
-                screen=ServiceMenuScreen7;
+                screen=ServiceMenuScreen8;
                 servicemenu=1;
                 
              break;
@@ -2233,11 +2303,11 @@ void buttonClass::enter_function()
                 {
                     if(dduflag)
                     {
-                        screen = ServiceMenuScreen7;
+                        screen = ServiceMenuScreen8;
                     }
                     else
                     {
-                        screen = SDUServiceMenuScreen4;
+                        screen = SDUServiceMenuScreen5;
                     }
                     // Reset pointer states
                     uppointer = 0;
@@ -2320,7 +2390,7 @@ void buttonClass::enter_function()
             if(downpointer)
             {
                 lcd.clear();
-                screen = SafteyTemperatureSettings; // Enter safety temperature settings
+                screen = HeaterLogsSettings; // Enter safety temperature settings
                 inmenu = 1;
             }
             else
@@ -2331,18 +2401,33 @@ void buttonClass::enter_function()
             }
         break;
 
+        // case ServiceMenuScreen4:
+        //     if(downpointer)
+        //     {
+        //         lcd.clear();
+        //         screen = SafteyTemperatureSettings; // Enter safety temperature settings
+        //         inmenu = 1;
+        //     }
+        //     else
+        //     {
+        //         lcd.clear();
+        //         screen = OperatingTimeSettings; // Enter operating time settings
+        //         inmenu = 1;
+        //     }
+        // break;
+
         // -------- SERVICE MENU SCREEN 4 --------
         case ServiceMenuScreen5:
             if(downpointer)
             {
                 lcd.clear();
-                screen = ProbeCalibrationSettings; // Enter probe calibration
+                screen = SafteyTemperatureSettings; // Enter probe calibration
                 inmenu = 1;
             }
             else
             {
                 lcd.clear();
-                screen = SafteyTemperatureSettings; // Enter safety temp settings
+                screen = HeaterLogsSettings; // Enter safety temp settings
                 inmenu = 1;
             }
         break;
@@ -2352,23 +2437,54 @@ void buttonClass::enter_function()
             if(downpointer)
             {
                 factoryresetflag = 1;          // Default selection → YES
-                screen = TimeFactorSettings;  // Enter factory reset screen
+                screen = ProbeCalibrationSettings;  // Enter factory reset screen
                 inmenu = 1;
 
-                // buttonClass_object.setPointer(0,1); // Set pointer to confirmation
-                // lcd.clear();
-                // buttonClass_object.setPointer(0,1);
-                // lcd.print("RESET PARAMETER     ");
             }
             else
             {
                 lcd.clear();
-                screen = ProbeCalibrationSettings; // Enter probe calibration
+                screen = SafteyTemperatureSettings; // Enter probe calibration
+                inmenu = 1;
+            }
+        break;
+        
+        case ServiceMenuScreen7:
+            if(downpointer)
+            {
+                factoryresetflag = 1;          // Default selection → YES
+                screen = TimeFactorSettings;  // Enter factory reset screen
+                inmenu = 1;
+            }
+            else
+            {
+                factoryresetflag = 1;          // Default selection → YES
+                screen = ProbeCalibrationSettings;  // Enter factory reset screen
                 inmenu = 1;
             }
         break;
 
-        case ServiceMenuScreen7:
+        // case ServiceMenuScreen7:
+        //     if(downpointer)
+        //     {
+        //         factoryresetflag = 1;          // Default selection → YES
+        //         screen = FactorySettingsScreen;  // Enter factory reset screen
+        //         inmenu = 1;
+
+        //         buttonClass_object.setPointer(0,1); // Set pointer to confirmation
+        //         // lcd.clear();
+        //         // buttonClass_object.setPointer(0,1);
+        //         lcd.print("RESET PARAMETER     ");
+        //     }
+        //     else
+        //     {
+        //         factoryresetflag = 1;          // Default selection → YES
+        //         screen = TimeFactorSettings;  // Enter factory reset screen
+        //         inmenu = 1;
+        //     }
+        // break;
+
+        case ServiceMenuScreen8:
             if(downpointer)
             {
                 factoryresetflag = 1;          // Default selection → YES
@@ -2389,7 +2505,7 @@ void buttonClass::enter_function()
         break;
 
         // -------- SDU SERVICE MENU SCREEN 3 --------
-        case SDUServiceMenuScreen4:
+        case SDUServiceMenuScreen5:
             if(downpointer)
             {
                 screen = FactorySettingsScreen; // Enter factory reset
@@ -2401,7 +2517,7 @@ void buttonClass::enter_function()
             }
             else
             {
-                screen = OperatingTimeSettings ; // Enter calibration
+                screen = HeaterLogsSettings ; // Enter calibration
                 lcd.clear();
                 inmenu = 1;
             }

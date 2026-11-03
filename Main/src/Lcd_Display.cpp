@@ -274,37 +274,58 @@ void lcdclass::lcd_display()
             lcd.print("OPERATING TIME   "); 
         break;
 
+        // case ServiceMenuScreen4:
+        //     lcd.setCursor(1,0);
+        //     lcd.print("OPERATING TIME   ");    
+        //     lcd.setCursor(1,1);
+        //     lcd.print("SEC.SAFETY TEMP   "); 
+        // break;
+
         case ServiceMenuScreen4:
             lcd.setCursor(1,0);
             lcd.print("OPERATING TIME   ");    
             lcd.setCursor(1,1);
-            lcd.print("SEC.SAFETY TEMP   "); 
+            lcd.print("HEATER LOGS       ");  
         break;
 
         case ServiceMenuScreen5:
+            lcd.setCursor(1,0);
+            lcd.print("HEATER LOGS       ");    
+            lcd.setCursor(1,1);
+            lcd.print("SEC.SAFETY TEMP   ");
+        break;
+
+        case ServiceMenuScreen6:
             lcd.setCursor(1,0);
             lcd.print("SEC.SAFETY TEMP   ");  
             lcd.setCursor(1,1);
             lcd.print("SEC.PROBE CALB "); 
         break;
 
-        case ServiceMenuScreen6:
+        case ServiceMenuScreen7:
             lcd.setCursor(1,0);
             lcd.print("SEC.PROBE CALB   "); 
             lcd.setCursor(1,1);
             lcd.print("SEC.TIME FACTOR     "); 
         break;
 
-        case ServiceMenuScreen7:
+        case ServiceMenuScreen8:
             lcd.setCursor(1,0);
             lcd.print("SEC.TIME FACTOR  "); 
             lcd.setCursor(1,1);
             lcd.print("FACTORY SETTINGS"); 
         break;
 
-        case SDUServiceMenuScreen4:
+        // case ServiceMenuScreen8:
+        //     lcd.setCursor(1,0);
+        //     lcd.print("FACTORY SETTINGS  "); 
+        //     lcd.setCursor(1,1);
+        //     lcd.print("LOGS"); 
+        break;
+
+        case SDUServiceMenuScreen5:
             lcd.setCursor(1,0);
-            lcd.print("OPERATING TIME  ");    
+            lcd.print("HEATER LOGS       ");    
             lcd.setCursor(1,1);
             lcd.print("FACTORY SETTINGS"); 
         break;
@@ -354,6 +375,15 @@ void lcdclass::lcd_display()
                 lcd.print("HOURS");
             }
         break;
+
+        case HeaterLogsSettings:
+            lcd.setCursor(0,0);
+            lcd.print("HEATER1");
+            lcd.setCursor(0,1);
+            lcd.print("HEATER2");
+            // lcd.setCursor(12,1);
+            // lcd.print("DDU");
+        break; 
 
         case ProductTypeSettings:
             lcd.setCursor(0,0);

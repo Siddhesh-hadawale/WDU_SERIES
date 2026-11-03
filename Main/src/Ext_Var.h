@@ -144,7 +144,8 @@ enum menus
     ServiceMenuScreen5,
     ServiceMenuScreen6,
     ServiceMenuScreen7,
-    SDUServiceMenuScreen4,
+    ServiceMenuScreen8,
+    SDUServiceMenuScreen5,
 
     UserSettingsScreen1,
     UserSettingsScreen2,
@@ -159,6 +160,7 @@ enum menus
     ProductTypeSettings,
     SubProductTypeSettings,
     CalibrationSettings,
+    HeaterLogsSettings,
     SolenoidControlSettings,
     FlowControlSettings,
 
