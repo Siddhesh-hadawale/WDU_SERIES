@@ -42,9 +42,18 @@ bool inmenu = 0;                // Indicates user is inside a submenu
 bool uppointer = 0;             // Pointer on upper option
 bool downpointer = 0;           // Pointer on lower option
 
+bool up =0;
+bool down =0;
+bool heater1log= 0;
+bool heaterlogsetting=0;
+bool logresetflag = 0;
+
+int primarylogtime =0;
+int secondarylogtime =0;
+
 // ---------------- FEATURE FLAGS ----------------
 bool secondaryyes = 1;          // Secondary fill option enable/disable
-bool solenoidoverride = 1;      // Solenoid override control
+bool solenoidoverride = 0;      // Solenoid override control
 bool flowoverride = 0;          // Flow sensor override
 bool leveloverride = 0;         // Level sensor override
 bool probeoverride = 0;         // Temperature probe override
@@ -212,6 +221,9 @@ void buttonClass::back_to_home()
             delay(2000); // Short delay to allow message to be read
             buzzerclass_object.Buzzer_beep(100);
             buzzerclass_object.Buzzer_start();
+
+            EEPROM.update(Primary_Heaterlog, primarylogtime_hour);
+            EEPROM.update(Secondary_Heaterlog, secondarylogtime_hour);
         }
         else
         {
@@ -239,15 +251,18 @@ void buttonClass::back_to_home()
         dryout_flag=0;             // Reset dryout flag
         Secodaryfill_error_flag=0;     // Reset secondary fill error flag
         probe_misplace_error_flag=0;
+        heaterlogsetting=0;
         
 
         // -------- STOP HARDWARE OPERATIONS --------
         process_object.Contactor1_stop();
         // digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
         // digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
-
-        solenoid_time=0;
-        process_object.Solenoid_ticker_start();
+        if(!solenoidoverride)
+        {
+            solenoid_time=0;
+            process_object.Solenoid_ticker_start();
+        }
 
         digitalWrite(POWER_DETECTION, LOW);  // Sensor OFF
 
@@ -262,7 +277,7 @@ void buttonClass::back_to_home()
         // -------- ERROR HANDLING LOGIC --------
         // If solenoid override is OFF and not in settings/menu,
         // force system into error screen for safety validation
-        if (!solenoidoverride && !usersettings && !servicemenu)
+        if (solenoidoverride && !usersettings && !servicemenu)
         {
             Probe1_Err = 0;
             waterlevel_error_flag = 0;
@@ -479,6 +494,45 @@ void buttonClass::increment()
         }
         return;
     }
+
+    if(heaterlogsetting)
+    {
+        switch(screen)
+        {
+            case PrimaryHeaterlogSettings:
+                if(up)
+                    {
+                        down=1;
+                        up=0;
+                        buttonClass_object.setPointer(0,1);
+                    }
+                    else
+                    {
+                        buttonClass_object.setPointer(0,0);
+                        up=1;
+                        down=0;
+                    }
+            break;
+
+            case LogResetScreen:
+                if(!logresetflag)  // If currently disabled
+                {
+                    buttonClass_object.setPointer(0,1); // Select YES option
+                    logresetflag = 1;                   // Enable log reset
+                }
+                else                // If currently enabled
+                {
+                    buttonClass_object.setPointer(11,1); // Move pointer to NO option
+                    logresetflag = 0;                    // Disable log reset
+                }   
+            break;
+
+        }
+        
+        return;
+    }
+
+    
 
     if(testsettings)                                                               // Inside Test menu
     {
@@ -911,6 +965,19 @@ void buttonClass::increment()
 
                 break;
 
+                case HeaterLogsSettings:
+                if(!heater1log)  // If currently disabled
+                {
+                    buttonClass_object.setPointer(0,0);
+                    heater1log = 1;                  
+                }
+                else if(heater1log && dduflag)             
+                {
+                    buttonClass_object.setPointer(0,1); 
+                    heater1log = 0;                   
+                }
+                break;
+
                 case SafteyTemperatureSettings:                                // Heater safety temperature adjustment
                     if(Heatersafteytemp<MAX_SAFETY_TEMP)
                     {
@@ -982,6 +1049,43 @@ void buttonClass::decrement()
             counter -= 0.5;         // Decrease volume in steps of 0.5 liters
         }
         return;                     // Exit after handling main screen logic
+    }
+
+    if(heaterlogsetting)
+    {
+        switch(screen)
+        {
+            case PrimaryHeaterlogSettings:
+                if(up)
+                    {
+                        down=1;
+                        up=0;
+                        buttonClass_object.setPointer(0,1);
+                    }
+                    else
+                    {
+                        buttonClass_object.setPointer(0,0);
+                        up=1;
+                        down=0;
+                    }
+            break;
+
+            case LogResetScreen:
+                if(!logresetflag)  // If currently disabled
+                {
+                    buttonClass_object.setPointer(0,1); // Select YES option
+                    logresetflag = 1;                   // Enable log reset
+                }
+                else                // If currently enabled
+                {
+                    buttonClass_object.setPointer(11,1); // Move pointer to NO option
+                    logresetflag = 0;                    // Disable log reset
+                }   
+            break;
+
+        }
+        
+        return;
     }
 
     if(testsettings)
@@ -1491,6 +1595,19 @@ void buttonClass::decrement()
                     }
             break;
 
+            case HeaterLogsSettings:
+                if(!heater1log)  // If currently disabled
+                {
+                    buttonClass_object.setPointer(0,0); // Select YES option
+                    heater1log = 1;                   // Select heater1 logs
+                }
+                else                // If currently enabled
+                {
+                    buttonClass_object.setPointer(0,1); // Move pointer to NO option
+                    heater1log = 0;                    // Disable heater logs
+                }
+            break;
+
             case FactoryResetScreen:
                 if(!factoryresetokflag)  // If currently disabled
                 {
@@ -1629,8 +1746,11 @@ void buttonClass:: back_screen()
 
         process_object.Contactor1_stop();
         
-        solenoid_time=0;
-        process_object.Solenoid_ticker_start();
+         if(!solenoidoverride)
+        {
+            solenoid_time=0;
+            process_object.Solenoid_ticker_start();
+        }
         // process_object.Solenoid1_stop();
         // process_object.Solenoid2_stop();
         return;
@@ -1682,6 +1802,32 @@ void buttonClass:: back_screen()
         return;
     }
 
+     if(heaterlogsetting)
+    {
+        lcd.clear();
+        switch(screen)
+        {
+            case PrimaryHeaterlogSettings:
+                heaterlogsetting=0;
+                inmenu = 1;
+                heater1log=1;
+                screen= HeaterLogsSettings;
+                buttonClass_object.setPointer(0,0); 
+
+            break;
+
+            case LogResetScreen:
+                inmenu=1;
+                heaterlogsetting=1;
+                buttonClass_object.setPointer(0,0);
+                up=1;
+                down=0;
+                screen = PrimaryHeaterlogSettings;
+            break;
+        }
+        return;
+    }
+
     if(intestmenu)                                      // If inside test menu and back button is pressed → exit to main screen
     {
         intestmenu=0;
@@ -1689,14 +1835,21 @@ void buttonClass:: back_screen()
         switch(screen2)
         {
             case FlowSensorTest:
-                digitalWrite(SOLENOID1, LOW); 
+                if(!solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1, LOW); 
+                }
+                
                 screen2=TestMenu1;
                 uppointer=1;
                 downpointer=0;
             break;
 
             case LevelSensorTest:
-                digitalWrite(SOLENOID1, LOW); 
+                if(!solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1, LOW); 
+                } 
                 digitalWrite(POWER_DETECTION, HIGH);  // Sensor OFF
                 delay(100);
                 if(dduflag)
@@ -2014,6 +2167,65 @@ void buttonClass::enter_function()
         }
         return;
     }
+
+    if(heaterlogsetting)
+    {
+        lcd.clear();
+        switch(screen)
+        {
+            case PrimaryHeaterlogSettings:
+                if(up)
+                    {
+                        heaterlogsetting=0;
+                        inmenu = 1;
+                        heater1log=1;
+                        screen= HeaterLogsSettings;
+                        buttonClass_object.setPointer(0,0);  
+                    }
+                    else if(down)
+                    {
+                        
+                        logresetflag = 1;
+                        // heaterlogsetting=0;
+                        screen = LogResetScreen;
+                        buttonClass_object.setPointer(0,1);
+                    }
+            break;
+
+            case LogResetScreen:
+                    if(logresetflag)
+                    {
+                        if(heater1log)
+                        {
+                            primarylogtime = 0;
+                            eeprom_object.eeprom_primary_heaterlog();
+                        }
+                        else
+                        {
+                            secondarylogtime = 0;
+                            eeprom_object.eeprom_secondary_heaterlog();
+                        }
+                    }
+                    // else
+                    // {
+                    //     inmenu=1;
+                    //     heaterlogsetting=1;
+                    //     buttonClass_object.setPointer(0,0);
+                    //     up=1;
+                    //     down=0;
+                    //     screen = PrimaryHeaterlogSettings;
+                    // }
+                    inmenu=1;
+                    heaterlogsetting=1;
+                    buttonClass_object.setPointer(0,0);
+                    up=1;
+                    down=0;
+                    screen = PrimaryHeaterlogSettings;
+            break;
+        }
+      return;  
+        
+    }
     if(intestmenu)
     {
         intestmenu=0;
@@ -2021,7 +2233,11 @@ void buttonClass::enter_function()
         switch(screen2)
         {
             case FlowSensorTest:
-                digitalWrite(SOLENOID1, LOW);
+                if(!solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1, LOW); 
+                }
+                // digitalWrite(SOLENOID1, LOW);
                 screen2=TestMenu1;
                 uppointer=1;
                 downpointer=0;
@@ -2029,7 +2245,10 @@ void buttonClass::enter_function()
 
             case LevelSensorTest:
                 digitalWrite(POWER_DETECTION, HIGH);  // Sensor OFF
-                digitalWrite(SOLENOID1, LOW);
+                if(!solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1, LOW); 
+                }
                 if(dduflag)
                 {
                     screen2=TestMenu2;
@@ -2145,6 +2364,16 @@ void buttonClass::enter_function()
             case SolenoidControlSettings:
                 EEPROM.put(SOLENOID_CONTROL, solenoidoverride);
                 usersettings=1;
+
+                if(solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1,HIGH);
+                    if(dduflag)
+                    {
+                    digitalWrite(SOLENOID2,HIGH);
+                    }
+
+                }
                 if(dduflag)
                 {
                     screen=UserSettingsScreen4;
@@ -2209,19 +2438,7 @@ void buttonClass::enter_function()
                 screen=ServiceMenuScreen4;
             break;
 
-            case HeaterLogsSettings:
-                // EEPROM.put(EEPROM_OPERATING_TIME_ADDR, optimecounter);
-                servicemenu=1;
-                // counter = 0.00;
-                if(dduflag)
-                {
-                    screen=ServiceMenuScreen5;
-                }
-                else
-                {
-                    screen=SDUServiceMenuScreen5;
-                }
-            break;
+          
 
             // -------- SAVE SAFETY TEMPERATURE --------
             case SafteyTemperatureSettings:
@@ -2244,6 +2461,27 @@ void buttonClass::enter_function()
                 servicemenu=1;
                 
              break;
+
+             case HeaterLogsSettings:
+                inmenu=1;
+                heaterlogsetting=1;
+                buttonClass_object.setPointer(0,0);
+                up=1;
+                down=0;
+                screen = PrimaryHeaterlogSettings;
+
+
+                // if(heater1log)
+                // {
+                //     screen = PrimaryHeaterlogSettings;
+                // }
+                // else
+                // {
+                //     screen = SecondaryHeaterlogSettings;
+                // }
+             break;
+
+
             
 
             case FactorySettingsScreen:
@@ -2390,7 +2628,9 @@ void buttonClass::enter_function()
             if(downpointer)
             {
                 lcd.clear();
-                screen = HeaterLogsSettings; // Enter safety temperature settings
+                screen = HeaterLogsSettings; // Enter safety temp settings
+                buttonClass_object.setPointer(0,0);
+                heater1log =1;
                 inmenu = 1;
             }
             else
@@ -2428,6 +2668,8 @@ void buttonClass::enter_function()
             {
                 lcd.clear();
                 screen = HeaterLogsSettings; // Enter safety temp settings
+                buttonClass_object.setPointer(0,0);
+                heater1log =1;
                 inmenu = 1;
             }
         break;
@@ -2517,8 +2759,10 @@ void buttonClass::enter_function()
             }
             else
             {
-                screen = HeaterLogsSettings ; // Enter calibration
                 lcd.clear();
+                screen = HeaterLogsSettings; // Enter safety temp settings
+                buttonClass_object.setPointer(0,0);
+                heater1log =1;
                 inmenu = 1;
             }
         break;

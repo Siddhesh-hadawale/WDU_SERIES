@@ -17,6 +17,8 @@
     void eeprom_operating_time();
     void eeprom_safety_temperature();
     void eeprom_probe_error();
+    void eeprom_primary_heaterlog();
+    void eeprom_secondary_heaterlog();
 
  };
 

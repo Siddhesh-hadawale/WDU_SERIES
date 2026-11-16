@@ -24,6 +24,9 @@ bool noflow_timing = false;                                  // Flag to indicate
 bool flow_timing = false;
 bool level_detect=true;
 
+bool heater1_time=0;                                         // Flag to indicate if Heater 1 is currently running (used for error handling and timing)
+bool heater2_time=0;                                         // Flag to indicate if Heater 2 is currently running
+
 int resume_value=0;                                         // Used to store the timer value when process is paused during secondary boiler filling (for resuming later)
 int refill_tym=0;                                           // Used to track the time spent on refilling the secondary boiler (for timing and error handling)
 int pre_end_time=0;                                         // Time before the main process end time when secondary boiler filling should start (calculated based on variant and calibration)
@@ -250,8 +253,13 @@ void process:: error_check()                  // Checks the Error,1)Flow Switch 
                 if (!flow_error_checkflag)
                 {
                     solenoid_stop = 0;
-                    digitalWrite(SOLENOID1, LOW);
-                    digitalWrite(SOLENOID2, LOW);
+                    if(!solenoidoverride)
+                    {
+                        digitalWrite(SOLENOID1, LOW);
+                        digitalWrite(SOLENOID2, LOW); 
+                    }
+                    // digitalWrite(SOLENOID1, LOW);
+                    // digitalWrite(SOLENOID2, LOW);
                 }
                 flow_error_checkflag = 1;
             }
@@ -504,8 +512,13 @@ void process :: Probe_misplace(float currentTemp)
                 lcd_object.lcd_buzzer_toggle_start();
                 screen=ErrorScreen;
                 process_object.Contactor1_stop();
-                digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
-                digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
+                if(!solenoidoverride)
+                {
+                    digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
+                    digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
+                }
+                // digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
+                // digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
             }
         }
         else
@@ -546,8 +559,11 @@ void process:: dryout_fill()                                                    
                     lcd_object.lcd_buzzer_toggle_start();
                     screen=ErrorScreen;
                     process_object.Contactor1_stop();
-                    digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
-                    digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
+                    if(!solenoidoverride)
+                    {
+                        digitalWrite(SOLENOID1, LOW);  // Close solenoid 1
+                        digitalWrite(SOLENOID2, LOW);  // Close solenoid 2
+                    }
                 }
             }
             else
@@ -677,10 +693,19 @@ void process:: process_start()                    // Process timing funcution
 
             // process_object.Solenoid1_stop();
             // process_object.Solenoid2_stop();
-            solenoid_time=0;
-            process_object.Solenoid_ticker_start();
+            if(!solenoidoverride)
+            {
+                solenoid_time=0;
+                process_object.Solenoid_ticker_start();
+            }
 
-            if(solenoidoverride)                              
+            eeprom_object.eeprom_primary_heaterlog();
+            if(dduflag)
+            {
+                eeprom_object.eeprom_secondary_heaterlog();
+            }
+
+            if(!solenoidoverride)                              
             {
                 screen=MainScreen;
                 mainscreenflag=1;
@@ -781,6 +806,7 @@ void process:: Contactor1_start()
 {
     digitalWrite(SOLENOID1,HIGH);
     delay(50);
+    heater1_time=1;
     digitalWrite(CONTACTOR1,HIGH);
     if(dduflag && process_flag  )
     {
@@ -794,6 +820,7 @@ void process:: Contactor2_start()
     {
         digitalWrite(SOLENOID2,HIGH);
         delay(50);
+        heater2_time=1;
         digitalWrite(CONTACTOR2,HIGH);
     }
 }
@@ -803,6 +830,7 @@ void process:: Contactor1_stop()
     
     if(!heater_start)
     {
+        heater1_time=0;
         digitalWrite(CONTACTOR1,LOW);
         if(dduflag && !heater_start)
         {
@@ -814,6 +842,7 @@ void process:: Contactor1_stop()
 void process:: Contactor2_stop()
 {
     digitalWrite(CONTACTOR2,LOW);
+    heater2_time=0;
 }
 
 void process:: Solenoid1_start()

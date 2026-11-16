@@ -37,6 +37,8 @@
 #define SECONDARY_FILL_TIME 25
 // #define OPERATING_TIME 27
 #define EEPROM_OPERATING_TIME_ADDR 27
+#define Primary_Heaterlog 29
+#define Secondary_Heaterlog 31
 
 
 
@@ -102,6 +104,11 @@ extern bool probecheckscreen;
 extern bool probeerrorflag; 
 extern bool factoryresetokflag; 
 extern bool probe_misplace_error_flag;
+extern bool heater1log;
+extern int primarylogtime;
+extern int secondarylogtime;
+extern bool heater1_time;
+extern bool heater2_time;
 
 extern float calib_Heater1;
 extern float temp_error;
@@ -130,6 +137,8 @@ extern uint8_t skip_count;
 extern uint16_t time_counter2;
 extern int one_second_counter2;
 extern int dryout_fill_time;
+extern float primarylogtime_hour;
+extern float secondarylogtime_hour;
 
 
 enum menus
@@ -161,6 +170,11 @@ enum menus
     SubProductTypeSettings,
     CalibrationSettings,
     HeaterLogsSettings,
+
+    PrimaryHeaterlogSettings,
+    SecondaryHeaterlogSettings,
+    LogResetScreen,
+
     SolenoidControlSettings,
     FlowControlSettings,
 

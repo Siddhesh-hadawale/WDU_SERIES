@@ -377,13 +377,51 @@ void lcdclass::lcd_display()
         break;
 
         case HeaterLogsSettings:
-            lcd.setCursor(0,0);
-            lcd.print("HEATER1");
-            lcd.setCursor(0,1);
-            lcd.print("HEATER2");
+            lcd.setCursor(1,0);
+            lcd.print("PRI.HEATER");
+            lcd.setCursor(1,1);
+            lcd.print("SEC.HEATER");
             // lcd.setCursor(12,1);
             // lcd.print("DDU");
         break; 
+
+        case PrimaryHeaterlogSettings:
+            
+            if(heater1log)
+            {
+                lcd.setCursor(1,0);
+                lcd.print("PRI.HEATER ");
+                lcd.setCursor(12,0);
+                lcd.print((int)(primarylogtime/60));   // in hours         
+            }
+            else
+            {
+                lcd.setCursor(1,0);
+                lcd.print("SEC.HEATER ");
+                lcd.setCursor(12,0);
+                lcd.print((int)(secondarylogtime/60));   // in hours
+            }
+            lcd.setCursor(1,1);
+            lcd.print("RESET LOG");
+        break; 
+
+        case SecondaryHeaterlogSettings:
+            lcd.setCursor(1,0);
+            lcd.print("SEC.HEATER 0000");
+            lcd.setCursor(1,1);
+            lcd.print("RESET LOG");
+            // lcd.setCursor(12,1);
+            // lcd.print("DDU");
+        break;
+
+        case LogResetScreen:
+            lcd.setCursor(0,0);
+            lcd.print("RESET LOGS");
+            lcd.setCursor(1,1);
+            lcd.print("YES");
+            lcd.setCursor(12,1);
+            lcd.print("NO");
+        break;
 
         case ProductTypeSettings:
             lcd.setCursor(0,0);
@@ -472,7 +510,7 @@ void lcdclass::lcd_display()
                     lcd.print(remaining_volume%10);
                     lcd.print(" LITERS         ");
 
-                    if(calib_Heater1 < 55 && dduflag)
+                    if(calib_Heater1 < 55 && dduflag && !probeoverride)
                     {
                         process_object.Probe_misplace(calib_Heater1);
                     }

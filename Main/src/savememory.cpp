@@ -20,6 +20,9 @@
 
 //----------DEFINATIONS
 
+float primarylogtime_hour;
+float secondarylogtime_hour;
+
 eepromclass::eepromclass()
 {}
 
@@ -28,7 +31,7 @@ void eepromclass::eeprom_defaultvalue()                 // Factory Reset Conditi
     counter=0.0;
     secondaryyes = 1;          // Secondary fill option enable/disable
     calibration_value=base_calibration[prodtypecounter];
-    solenoidoverride=1;
+    solenoidoverride=0;
     flowoverride=0;
     leveloverride=0;
     probeoverride=0;
@@ -47,7 +50,7 @@ void eepromclass:: eeprom_update_sensor()
 
     EEPROM.update(LEVEL_CONTROL, leveloverride);
 
-    EEPROM.update(SOLENOID_CONTROL, solenoidoverride);
+    // EEPROM.update(SOLENOID_CONTROL, solenoidoverride);
 
     EEPROM.update(PROBE_CONTROL, probeoverride);
 }
@@ -81,6 +84,18 @@ void eepromclass:: eeprom_datawrite()
     EEPROM.put(SECONDARY_FILL_TIME, sfill_time);
 
     EEPROM.put(EEPROM_OPERATING_TIME_ADDR, optimecounter);
+}
+
+void eepromclass:: eeprom_primary_heaterlog()
+{
+    float primarylogtime_hour= primarylogtime/60.0;
+    EEPROM.put(Primary_Heaterlog, primarylogtime_hour);
+}
+
+void eepromclass:: eeprom_secondary_heaterlog()
+{
+    float secondarylogtime_hour= secondarylogtime/60.0;
+    EEPROM.put(Secondary_Heaterlog, secondarylogtime_hour);
 }
 
 void eepromclass:: eeprom_product_selection()
@@ -134,6 +149,12 @@ void eepromclass :: eeprom_dataread()
     EEPROM.get(PROBE_CONTROL, probeoverride);
 
     EEPROM.get(SECONDARY_FILL_TIME, sfill_time);
+
+    EEPROM.get(Primary_Heaterlog, primarylogtime_hour);
+    EEPROM.get(Secondary_Heaterlog, secondarylogtime_hour);
+
+    primarylogtime = primarylogtime_hour * 60; // Convert hours to minutes
+    secondarylogtime = secondarylogtime_hour * 60; // Convert hours to minutes
 }
 
 eepromclass eeprom_object= eepromclass();
