@@ -222,8 +222,11 @@ void buttonClass::back_to_home()
             buzzerclass_object.Buzzer_beep(100);
             buzzerclass_object.Buzzer_start();
 
-            EEPROM.update(Primary_Heaterlog, primarylogtime_hour);
-            EEPROM.update(Secondary_Heaterlog, secondarylogtime_hour);
+            eeprom_object.eeprom_primary_heaterlog();
+            if(dduflag)
+            {
+                eeprom_object.eeprom_secondary_heaterlog();
+            }
         }
         else
         {
@@ -2373,6 +2376,14 @@ void buttonClass::enter_function()
                     digitalWrite(SOLENOID2,HIGH);
                     }
 
+                }
+                else
+                {
+                    digitalWrite(SOLENOID1,LOW);
+                    if(dduflag)
+                    {
+                    digitalWrite(SOLENOID2,LOW);
+                    }
                 }
                 if(dduflag)
                 {

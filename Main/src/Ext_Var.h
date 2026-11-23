@@ -38,7 +38,7 @@
 // #define OPERATING_TIME 27
 #define EEPROM_OPERATING_TIME_ADDR 27
 #define Primary_Heaterlog 29
-#define Secondary_Heaterlog 31
+#define Secondary_Heaterlog 33
 
 
 

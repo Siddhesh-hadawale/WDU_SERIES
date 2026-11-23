@@ -20,8 +20,8 @@
 
 //----------DEFINATIONS
 
-float primarylogtime_hour;
-float secondarylogtime_hour;
+float primarylogtime_hour=0.0;
+float secondarylogtime_hour=0.0;
 
 eepromclass::eepromclass()
 {}
@@ -88,13 +88,21 @@ void eepromclass:: eeprom_datawrite()
 
 void eepromclass:: eeprom_primary_heaterlog()
 {
-    float primarylogtime_hour= primarylogtime/60.0;
+    primarylogtime_hour= primarylogtime/60.0;
+    Serial3.print("primarylogtime_hour: ");
+    Serial3.println(primarylogtime_hour);
+    Serial3.print("primarylogtime: ");
+    Serial3.println(primarylogtime);
     EEPROM.put(Primary_Heaterlog, primarylogtime_hour);
 }
 
 void eepromclass:: eeprom_secondary_heaterlog()
 {
-    float secondarylogtime_hour= secondarylogtime/60.0;
+    secondarylogtime_hour= secondarylogtime/60.0;
+    Serial3.print("secondarylogtime_hour: ");
+    Serial3.println(secondarylogtime_hour);
+    Serial3.print("secondarylogtime: ");
+    Serial3.println(secondarylogtime);
     EEPROM.put(Secondary_Heaterlog, secondarylogtime_hour);
 }
 

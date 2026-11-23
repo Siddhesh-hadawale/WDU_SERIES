@@ -28,6 +28,8 @@ bool level_check=0;                                 // Flag to indicate if level
 bool probe_check=0;                         // Flag to indicate if probe error has been acknowledged by user
 bool check_flag=0; // Flag to indicate if error has been acknowledged by user
 
+bool once =0;                                // for one time execution of eprom write function during on process 
+
 
 unsigned long solenoid_stop=0;             // Timestamp for when solenoids were stopped due to flow error (used for timing and error handling)
 
@@ -514,7 +516,26 @@ void lcdclass::lcd_display()
                     {
                         process_object.Probe_misplace(calib_Heater1);
                     }
+
+                    
                 }
+                if(one_second_counter% 3600 == 0 && one_second_counter!=0 )
+                {
+                    if(!once)
+                    {
+                        once=1;
+                        eeprom_object.eeprom_primary_heaterlog();
+                        if(dduflag)
+                        {
+                            eeprom_object.eeprom_secondary_heaterlog();
+                        }
+                    }
+                }
+                else
+                {
+                    once=0;
+                }
+
                 process_object.process_start();
             }
             else if(preheat_flag)
@@ -873,7 +894,13 @@ void lcdclass::lcd_display()
                     digitalWrite(BUZZER,LOW);
                     screen=MainScreen;
                     mainscreenflag=1;
-                    heater_start=0;;
+                    heater_start=0;
+
+                    primarylogtime_hour= primarylogtime/60.0;
+                    secondarylogtime_hour= secondarylogtime/60.0;
+                    EEPROM.update(Primary_Heaterlog, primarylogtime_hour);
+                    EEPROM.update(Secondary_Heaterlog, secondarylogtime_hour);
+
                 }
                 digitalWrite(BUZZER,LOW);
             }
