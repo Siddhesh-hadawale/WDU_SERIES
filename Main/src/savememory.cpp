@@ -89,20 +89,20 @@ void eepromclass:: eeprom_datawrite()
 void eepromclass:: eeprom_primary_heaterlog()
 {
     primarylogtime_hour= primarylogtime/60.0;
-    Serial3.print("primarylogtime_hour: ");
-    Serial3.println(primarylogtime_hour);
-    Serial3.print("primarylogtime: ");
-    Serial3.println(primarylogtime);
+    // Serial3.print("primarylogtime_hour: ");
+    // Serial3.println(primarylogtime_hour);
+    // Serial3.print("primarylogtime: ");
+    // Serial3.println(primarylogtime);
     EEPROM.put(Primary_Heaterlog, primarylogtime_hour);
 }
 
 void eepromclass:: eeprom_secondary_heaterlog()
 {
     secondarylogtime_hour= secondarylogtime/60.0;
-    Serial3.print("secondarylogtime_hour: ");
-    Serial3.println(secondarylogtime_hour);
-    Serial3.print("secondarylogtime: ");
-    Serial3.println(secondarylogtime);
+    // Serial3.print("secondarylogtime_hour: ");
+    // Serial3.println(secondarylogtime_hour);
+    // Serial3.print("secondarylogtime: ");
+    // Serial3.println(secondarylogtime);
     EEPROM.put(Secondary_Heaterlog, secondarylogtime_hour);
 }
 

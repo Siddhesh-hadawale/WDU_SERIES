@@ -1599,15 +1599,24 @@ void buttonClass::decrement()
             break;
 
             case HeaterLogsSettings:
-                if(!heater1log)  // If currently disabled
+                if(dduflag)
                 {
-                    buttonClass_object.setPointer(0,0); // Select YES option
-                    heater1log = 1;                   // Select heater1 logs
-                }
-                else                // If currently enabled
-                {
-                    buttonClass_object.setPointer(0,1); // Move pointer to NO option
-                    heater1log = 0;                    // Disable heater logs
+                    if(!heater1log)  // If currently disabled
+                    {
+                        buttonClass_object.setPointer(0,0); // Select YES option
+                        heater1log = 1;                   // Select heater1 logs
+                    }
+                    else if(heater1log && dduflag)                // If currently enabled
+                    {
+                        buttonClass_object.setPointer(0,1); // Move pointer to NO option
+                        heater1log = 0;                    // Disable heater logs
+                    }
+                    else
+                    {
+                        return;
+                    }
+        
+                    
                 }
             break;
 
@@ -2136,6 +2145,10 @@ void buttonClass::enter_function()
             overridescreenflag=1;
             flowcheckscreen=1;
             levelcheckscreen=1;
+            if(!secondaryyes && dduflag)
+            {
+                probecheckscreen=1;
+            }
             return;
         }
         // -------- SECONDARY FILL FLOW --------

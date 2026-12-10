@@ -124,14 +124,14 @@ void buzzer_toggle()
 }
 void lcdclass::lcd_buzzer_toggle_start()
 {
-    Serial3.println("BUZZER TOGGLE START");
+    // Serial3.println("BUZZER TOGGLE START");
     state=1;
     Error_buzzer_toggle.start();
 }
 
 void lcdclass::lcd_buzzer_toggle_stop()
 {
-    Serial3.println("BUZZER TOGGLE STOP");
+    // Serial3.println("BUZZER TOGGLE STOP");
     state=1;
     Error_buzzer_toggle.stop();
     
@@ -180,13 +180,13 @@ void lcdclass::lcd_display()
             {
                 lcd.print("DDU ");// V3.00");
                 lcd.print(prodtype[prodtypecounter]);
-                lcd.print(" V3.00");
+                lcd.print(" V4.00");
             }
             else
             {
                 lcd.print("SDU ");// V3.00");
                 lcd.print(prodtype[prodtypecounter]);
-                lcd.print(" V3.00");
+                lcd.print(" V4.00");
 
             }
             digitalWrite(BUZZER,HIGH);
@@ -381,8 +381,12 @@ void lcdclass::lcd_display()
         case HeaterLogsSettings:
             lcd.setCursor(1,0);
             lcd.print("PRI.HEATER");
-            lcd.setCursor(1,1);
-            lcd.print("SEC.HEATER");
+            if(dduflag)
+            {
+                lcd.setCursor(1,1);
+                lcd.print("SEC.HEATER");
+            }
+            
             // lcd.setCursor(12,1);
             // lcd.print("DDU");
         break; 
@@ -723,6 +727,11 @@ void lcdclass::lcd_display()
                 {
                     probecheckscreen=0;
 
+                    if(!secondaryyes && dduflag)
+                    {
+                        return;
+                    }
+                    
                     // Process start after probe override is acknowledged
                     screen=ProcessScreen;
                     lcd.clear();
@@ -744,6 +753,7 @@ void lcdclass::lcd_display()
                 {
 
                     screen=SecondaryFillTimer;              // Go to secondary timer screen
+                    // Serial3.println("Secondary fill process started");
                     mainscreenflag=0;
                     one_second_counter=0;
                     secondarytimerflag=1;
@@ -755,6 +765,7 @@ void lcdclass::lcd_display()
                 else
                 { 
                     preheat_flag=1;
+                    // Serial3.println("Direct process started with preheat");
                     screen=ProcessScreen;
                     // process_flag=1;
                     mainscreenflag=0;

@@ -217,8 +217,8 @@ void process:: variant_settings()      // Calculations for Process time and Seco
 int process:: calculate_dryout_time()                      // Calculation of dryout time based on the amount of water collected in secondary boiler and the time taken to collect that water (used for timing the dryout fill step during the process)
 {
     dryout_calculation = ((sfill_time*after_dryout_fill)/sfill_collection);
-    Serial3.print("Dryout Time Calculation: ");
-    Serial3.println(dryout_calculation);
+    // Serial3.print("Dryout Time Calculation: ");
+    // Serial3.println(dryout_calculation);
     return dryout_calculation;
 }
 
@@ -445,7 +445,7 @@ void process::water_level_detection()       // Water level Detection Fuction, It
                 if(!waterlevel_error_flag)
                 {
                     lcd_object.lcd_buzzer_toggle_start();
-                    Serial3.println("BUZZER TOGGLE START"); 
+                    // Serial3.println("BUZZER TOGGLE START"); 
                 }
                 waterlevel_error_flag=1;
                 primary_filling_flag=0;
@@ -480,26 +480,26 @@ void process :: Probe_misplace(float currentTemp)
     {
         float tempRise = currentTemp - startTemp;
 
-        Serial3.print("Start temperature: ");
-        Serial3.print(startTemp, 2);
+        // Serial3.print("Start temperature: ");
+        // Serial3.print(startTemp, 2);
 
-        Serial3.print(" °C | Current temperature: ");
-        Serial3.print(currentTemp, 2);
+        // Serial3.print(" °C | Current temperature: ");
+        // Serial3.print(currentTemp, 2);
 
-        Serial3.print(" °C | Rise: ");
-        Serial3.print(tempRise, 2);
-        Serial3.println(" °C");
+        // Serial3.print(" °C | Rise: ");
+        // Serial3.print(tempRise, 2);
+        // Serial3.println(" °C");
 
        if (tempRise < MIN_TEMP_RISE)
         {
             lowTempRiseCount++;
 
-            Serial3.print("Insufficient temperature rise count: ");
-            Serial3.println(lowTempRiseCount);
+            // Serial3.print("Insufficient temperature rise count: ");
+            // Serial3.println(lowTempRiseCount);
 
             if (lowTempRiseCount >= WARNING_COUNT)
             {
-                Serial3.println("WARNING: Insufficient temperature rise!");
+                // Serial3.println("WARNING: Insufficient temperature rise!");
                 lowTempRiseCount=0;
                 probe_misplace_error_flag=1;
                 process_flag=0;
@@ -525,7 +525,7 @@ void process :: Probe_misplace(float currentTemp)
         {
             lowTempRiseCount = 0;
 
-            Serial3.println("Temperature is increasing normally");
+            // Serial3.println("Temperature is increasing normally");
         }
 
         // Begin the next checking period
@@ -646,6 +646,7 @@ void process:: boiler_preheat()                          // Preheating logic for
             screen=ProcessScreen;
             heater_start=1;
             process_object.Contactor1_start();
+            
         }
     }
 }
