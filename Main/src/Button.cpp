@@ -222,11 +222,27 @@ void buttonClass::back_to_home()
             buzzerclass_object.Buzzer_beep(100);
             buzzerclass_object.Buzzer_start();
 
-            eeprom_object.eeprom_primary_heaterlog();
-            if(dduflag)
+            float primary_heaterlog_check,secondary_heaterlog_check=0;
+
+            EEPROM.get(Primary_Heaterlog,primary_heaterlog_check);
+            EEPROM.get(Secondary_Heaterlog,secondary_heaterlog_check);
+
+            // if((primary_heaterlog_check*60) != primarylogtime/60.0)
+            if(primarylogtime > ((primary_heaterlog_check*60)+45)) 
+            {
+                eeprom_object.eeprom_primary_heaterlog();
+            }
+            if(dduflag && secondarylogtime > ((secondary_heaterlog_check*60)+45)) 
             {
                 eeprom_object.eeprom_secondary_heaterlog();
             }
+
+            primary_heaterlog_check,secondary_heaterlog_check=0;
+            // eeprom_object.eeprom_primary_heaterlog();
+            // if(dduflag )
+            // {
+            //     eeprom_object.eeprom_secondary_heaterlog();
+            // }
         }
         else
         {

@@ -303,6 +303,7 @@ void process:: error_check()                  // Checks the Error,1)Flow Switch 
     }
     else
     {
+        digitalWrite(BUZZER,LOW);
         waterlevel_error_flag=0;
     }
 
@@ -424,8 +425,8 @@ void process::water_level_detection()       // Water level Detection Fuction, It
                 lcd.clear();
                 if(!Probe1_Err)
                 {
-                heater_start=1;                                      // need this flag to start/stop the heater
-                process_object.Contactor1_start();
+                    heater_start=1;                                      // need this flag to start/stop the heater
+                    process_object.Contactor1_start();
                 }
                 if(secondarytimerflag)
                 {
@@ -454,6 +455,7 @@ void process::water_level_detection()       // Water level Detection Fuction, It
         else
         {
             waterlevel_error_flag = 0;
+            digitalWrite(BUZZER,LOW);
         }
     }
     else   // First 10 seconds OFF

@@ -392,33 +392,46 @@ void lcdclass::lcd_display()
         break; 
 
         case PrimaryHeaterlogSettings:
-            
-            if(heater1log)
-            {
-                lcd.setCursor(1,0);
-                lcd.print("PRI.HEATER ");
-                lcd.setCursor(12,0);
-                lcd.print((int)(primarylogtime/60));   // in hours         
-            }
+           float logHours = heater1log ? (primarylogtime / 60.0f) : (secondarylogtime / 60.0f);
+
+            lcd.setCursor(1,0);
+            lcd.print(heater1log ? "PRI.HEATER " : "SEC.HEATER ");
+
+            lcd.setCursor(12,0);
+            if (logHours < 100.0f)
+                lcd.print(logHours, 1);        // float, e.g. 12.5
             else
-            {
-                lcd.setCursor(1,0);
-                lcd.print("SEC.HEATER ");
-                lcd.setCursor(12,0);
-                lcd.print((int)(secondarylogtime/60));   // in hours
-            }
+                lcd.print((int)logHours);      // int, e.g. 120
+            lcd.print("  ");                   // clear leftover characters
+
             lcd.setCursor(1,1);
-            lcd.print("RESET LOG");
+            lcd.print("RESET LOG"); 
+            // if(heater1log)
+            // {
+            //     lcd.setCursor(1,0);
+            //     lcd.print("PRI.HEATER ");
+            //     lcd.setCursor(12,0);
+            //     lcd.print((int)(primarylogtime/60));   // in hours         
+            // }
+            // else
+            // {
+            //     lcd.setCursor(1,0);
+            //     lcd.print("SEC.HEATER ");
+            //     lcd.setCursor(12,0);
+            //     lcd.print((int)(secondarylogtime/60));   // in hours
+            // }
+            // lcd.setCursor(1,1);
+            // lcd.print("RESET LOG");
         break; 
 
-        case SecondaryHeaterlogSettings:
-            lcd.setCursor(1,0);
-            lcd.print("SEC.HEATER 0000");
-            lcd.setCursor(1,1);
-            lcd.print("RESET LOG");
-            // lcd.setCursor(12,1);
-            // lcd.print("DDU");
-        break;
+        // case SecondaryHeaterlogSettings:
+        //     lcd.setCursor(1,0);
+        //     lcd.print("SEC.HEATER 0000");
+        //     lcd.setCursor(1,1);
+        //     lcd.print("RESET LOG");
+        //     // lcd.setCursor(12,1);
+        //     // lcd.print("DDU");
+        // break;
 
         case LogResetScreen:
             lcd.setCursor(0,0);
